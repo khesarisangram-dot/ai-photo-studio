@@ -3,37 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Photo Studio for Student</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg,#10152f,#243b70);
-  color: white;
-  text-align: center;
-}
-header { padding: 30px 10px; }
-h1 { color: #55e6ff; }
-.box {
-  background: white;
-  color: #222;
-  max-width: 420px;
-  margin: 20px auto;
-  padding: 25px;
-  border-radius: 18px;
-}
-button {
-  background: #1769ff;
-  color: white;
-  border: 0;
-  padding: 13px 25px;
-  border-radius: 9px;
-  cursor: pointer;
-  margin: 10px;
-}
-input { margin: 15px; max-width: 95%; }
-img { max-width: 100%; margin-top: 15px; border-radius: 12px; }
+body{margin:0;background:#10152f;color:white;font-family:Arial;text-align:center}
+header{padding:25px}
+h1{color:#55e6ff}
+.box{background:white;color:#222;max-width:430px;margin:20px auto;padding:20px;border-radius:15px}
+canvas{max-width:100%;margin-top:15px;border-radius:8px}
+button{background:#1769ff;color:white;border:0;padding:12px 18px;border-radius:8px;margin:8px;cursor:pointer}
+input{margin:12px}
+label{display:block;margin-top:15px}
 </style>
 </head>
 <body>
@@ -43,30 +23,55 @@ img { max-width: 100%; margin-top: 15px; border-radius: 12px; }
 </header>
 <div class="box">
 <h2>Photo Editor</h2>
-<input type="file" id="photo" accept="image/*">
+<input type="file" id="upload" accept="image/*">
 <br>
-<img id="preview" style="display:none">
+<canvas id="canvas"></canvas>
+<label>Brightness</label>
+<input type="range" id="brightness" min="50" max="150" value="100">
+<label>Contrast</label>
+<input type="range" id="contrast" min="50" max="150" value="100">
 <br>
-<button onclick="downloadPhoto()">Download Photo</button>
+<button onclick="passport()">Passport Size</button>
+<button onclick="download()">Download Photo</button>
 </div>
 <script>
-let image = document.getElementById("preview");
-document.getElementById("photo").onchange = function(e) {
- const file = e.target.files[0];
- if(file) {
-  image.src = URL.createObjectURL(file);
-  image.style.display = "block";
- }
+const upload=document.getElementById("upload");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+let photo=new Image();
+let loaded=false;
+function draw(){
+if(!loaded)return;
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.filter="brightness("+brightness.value+"%) contrast("+contrast.value+"%)";
+ctx.drawImage(photo,0,0,canvas.width,canvas.height);
+ctx.filter="none";
+}
+upload.onchange=e=>{
+let file=e.target.files[0];
+if(!file)return;
+photo.onload=()=>{
+loaded=true;
+canvas.width=photo.width;
+canvas.height=photo.height;
+draw();
 };
-function downloadPhoto() {
- if(!image.src || image.style.display === "none") {
-  alert("Please select a photo first");
-  return;
- }
- let a = document.createElement("a");
- a.href = image.src;
- a.download = "student-photo.png";
- a.click();
+photo.src=URL.createObjectURL(file);
+};
+brightness.oninput=draw;
+contrast.oninput=draw;
+function passport(){
+if(!loaded){alert("Upload a photo first");return;}
+canvas.width=413;
+canvas.height=531;
+draw();
+}
+function download(){
+if(!loaded){alert("Upload a photo first");return;}
+let a=document.createElement("a");
+a.download="student-passport-photo.jpg";
+a.href=canvas.toDataURL("image/jpeg",0.95);
+a.click();
 }
 </script>
 </body>
